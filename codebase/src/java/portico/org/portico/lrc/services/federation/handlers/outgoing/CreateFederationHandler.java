@@ -74,7 +74,7 @@ public class CreateFederationHandler extends LRCMessageHandler
 		List<ObjectModel> foms = new ArrayList<ObjectModel>();
 		// For 1516e, we always add the MIM first
 		if( lrc.getSpecHelper().getHlaVersion() != HLAVersion.HLA13 )
-			foms.add( FomParser.parse(ClassLoader.getSystemResource(MIM_PATH_1516e)) );
+			foms.add( FomParser.parse(loadSystemResource(MIM_PATH_1516e)) );
 		
 		// Load all the provided modules
 		for( URL module : request.getFomModules() )
@@ -134,7 +134,7 @@ public class CreateFederationHandler extends LRCMessageHandler
 			List<ObjectModel> mim = new ArrayList<>();
 			String mimPath = lrc.getSpecHelper().getHlaVersion() == HLAVersion.HLA13 ? MIM_PATH_13 :
 			                                                                           MIM_PATH_1516e;
-			mim.add( FomParser.parse( ClassLoader.getSystemResource(mimPath) ) );
+			mim.add( FomParser.parse(loadSystemResource(mimPath)) );
 			ModelMerger.merge( fom, mim );
 		}
 
@@ -162,7 +162,7 @@ public class CreateFederationHandler extends LRCMessageHandler
 		if( found == false )
 		{
 			logger.debug( "Standard MIM not present - adding it" );
-			URL mim = ClassLoader.getSystemResource( "etc/ieee1516e/HLAstandardMIM.xml" );
+			URL mim = loadSystemResource( MIM_PATH_1516e );
 			foms.add( 0, FomParser.parse(mim) );
 		}
 	}
@@ -170,4 +170,15 @@ public class CreateFederationHandler extends LRCMessageHandler
 	//----------------------------------------------------------
 	//                     STATIC METHODS
 	//----------------------------------------------------------
+	
+	private static URL loadSystemResource( String path ) throws JCouldNotOpenFED
+	{
+		URL url = Thread.currentThread().getContextClassLoader().getResource( path );
+		if( url == null )
+		{
+			throw new JCouldNotOpenFED( String.format("System class loader could not find resource [%s]. Ensure that the Portico jar is on the classpath.",
+					                                  MIM_PATH_1516e) );
+		}
+		return url;
+	}
 }

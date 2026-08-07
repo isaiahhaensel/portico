@@ -14,6 +14,8 @@
  */
 package org.portico.utils.logging;
 
+import java.util.Iterator;
+
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -215,8 +217,13 @@ public class Log4jConfigurator
 	
 		// remove the stupid default console logger
 		LoggerConfig rootConfig = context.getConfiguration().getRootLogger();
-		String defaultName = rootConfig.getAppenders().keySet().iterator().next();
-		rootConfig.removeAppender( defaultName );
+		Iterator<String> nameIterator = rootConfig.getAppenders().keySet().iterator();
+		if( nameIterator.hasNext() )
+		{
+			String defaultName = nameIterator.next();
+			rootConfig.removeAppender( defaultName );
+		}
+		
 		context.updateLoggers();
 
 		// turn the console appender on
